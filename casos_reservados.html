@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DIJIN | Casos Reservados</title>
+
+<style>
+body{
+  margin:0;
+  font-family:system-ui, Arial, sans-serif;
+  background:#0a1220;
+  color:#fff;
+}
+.header{
+  display:flex;
+  align-items:center;
+  gap:14px;
+  padding:16px 20px;
+  background:linear-gradient(180deg,#0b1626,#0a1220);
+}
+.header img{ width:46px; }
+.header b{ font-size:18px; }
+.header small{ font-size:12px; opacity:.8; }
+
+.container{ padding:20px; }
+
+.card{
+  background:#0f1b2e;
+  border-radius:16px;
+  padding:18px;
+  margin-bottom:18px;
+  box-shadow:0 12px 30px rgba(0,0,0,.55);
+}
+
+label{
+  display:block;
+  font-size:13px;
+  margin-top:10px;
+}
+
+input, select, textarea{
+  width:100%;
+  padding:10px;
+  margin-top:4px;
+  background:#0a1220;
+  border:none;
+  border-radius:10px;
+  color:#fff;
+  font-size:13px;
+}
+
+textarea{ min-height:120px; }
+
+button{
+  margin-top:14px;
+  padding:12px;
+  border:none;
+  border-radius:12px;
+  background:#1d6fe8;
+  color:#fff;
+  cursor:pointer;
+}
+
+.meta{
+  font-size:12px;
+  opacity:.75;
+  margin-top:4px;
+}
+
+.tag{
+  display:inline-block;
+  padding:4px 10px;
+  border-radius:20px;
+  font-size:11px;
+  margin-top:6px;
+}
+.CONFIDENCIAL{background:#1e3a5f;}
+.RESERVADO{background:#5f4a1e;}
+.SECRETO{background:#5f1e1e;}
+
+.menu{
+  display:flex;
+  gap:10px;
+  flex-wrap:wrap;
+  margin-top:10px;
+}
+</style>
+</head>
+
+<body>
+
+<div class="header">
+  <img src="DIJIN.png">
+  <div>
+    <b>DIJIN</b><br>
+    <small>Dirección de Investigación Criminal – INTERPOL</small>
+  </div>
+</div>
+
+<div class="container">
+
+<h2>Casos Reservados</h2>
+<p style="opacity:.7;font-size:14px;">
+Investigaciones clasificadas de acceso restringido.
+</p>
+
+<!-- NUEVO CASO -->
+<div class="card">
+  <h3>Registrar caso reservado</h3>
+
+  <label>Código del caso</label>
+  <input id="codigo">
+
+  <label>Título del caso</label>
+  <input id="titulo">
+
+  <label>Nivel de clasificación</label>
+  <select id="nivel">
+    <option>CONFIDENCIAL</option>
+    <option>RESERVADO</option>
+    <option>SECRETO</option>
+  </select>
+
+  <label>Estado del caso</label>
+  <select id="estado">
+    <option>Activo</option>
+    <option>En análisis</option>
+    <option>Suspendido</option>
+    <option>Cerrado</option>
+  </select>
+
+  <label>Unidad responsable</label>
+  <input id="unidad">
+
+  <label>Responsable principal</label>
+  <input id="responsable">
+
+  <label>Descripción del caso</label>
+  <textarea id="descripcion"></textarea>
+
+  <label>Líneas de investigación</label>
+  <textarea id="lineas"></textarea>
+
+  <label>Riesgos identificados</label>
+  <textarea id="riesgos"></textarea>
+
+  <label>Observaciones reservadas</label>
+  <textarea id="observaciones"></textarea>
+
+  <label>Archivos adjuntos</label>
+  <input type="file" id="archivos" multiple>
+
+  <button onclick="crear()">Registrar caso</button>
+</div>
+
+<div id="lista"></div>
+
+</div>
+
+<script>
+const usuario = sessionStorage.getItem("userDIJIN");
+const rol = sessionStorage.getItem("rolDIJIN");
+
+if(!usuario){
+  alert("Acceso denegado: Personal No Autorizado.");
+  location.href="index.html";
+}
+
+let casos = JSON.parse(localStorage.getItem("casosReservadosDIJIN")) || [];
+
+function guardar(){
+  localStorage.setItem("casosReservadosDIJIN", JSON.stringify(casos));
+}
+
+function crear(){
+  const files = [...archivos.files].map(f => f.name);
+
+  casos.unshift({
+    codigo: codigo.value,
+    titulo: titulo.value,
+    nivel: nivel.value,
+    estado: estado.value,
+    unidad: unidad.value,
+    responsable: responsable.value,
+    descripcion: descripcion.value,
+    lineas: lineas.value,
+    riesgos: riesgos.value,
+    observaciones: observaciones.value,
+    archivos: files,
+    fecha: new Date().toLocaleDateString(),
+    creadoPor: usuario
+  });
+
+  guardar();
+  render();
+}
+
+function puedeVer(c){
+  if(rol === "alto_mando") return true;
+  return c.creadoPor === usuario;
+}
+
+function render(){
+  const box = document.getElementById("lista");
+  box.innerHTML = "";
+
+  casos.forEach((c,i)=>{
+    if(!puedeVer(c)) return;
+
+    const div = document.createElement("div");
+    div.className = "card";
+    div.innerHTML = `
+      <b>${c.codigo} – ${c.titulo}</b>
+      <div class="meta">${c.unidad} • ${c.estado}</div>
+      <div class="meta">Responsable: ${c.responsable}</div>
+      <div class="meta">Creado por ${c.creadoPor} • ${c.fecha}</div>
+      <div class="tag ${c.nivel}">${c.nivel}</div>
+
+      <div class="menu">
+        <button onclick="ver(${i})">Ver</button>
+        ${(c.creadoPor===usuario || rol==="alto_mando") ?
+          `<button onclick="editar(${i})">Editar</button>` : ""}
+        ${rol==="alto_mando" ?
+          `<button onclick="eliminar(${i})">Eliminar</button>` : ""}
+      </div>
+    `;
+    box.appendChild(div);
+  });
+}
+
+function ver(i){
+  const c = casos[i];
+  alert(
+    "Descripción:\n"+c.descripcion+
+    "\n\nLíneas de investigación:\n"+c.lineas+
+    "\n\nRiesgos:\n"+c.riesgos+
+    "\n\nObservaciones:\n"+c.observaciones+
+    "\n\nArchivos:\n"+(c.archivos.join(", ") || "Ninguno")
+  );
+}
+
+function editar(i){
+  const nuevo = prompt("Editar observaciones:", casos[i].observaciones);
+  if(nuevo){
+    casos[i].observaciones = nuevo;
+    guardar();
+    render();
+  }
+}
+
+function eliminar(i){
+  if(confirm("¿Eliminar este caso reservado definitivamente?")){
+    casos.splice(i,1);
+    guardar();
+    render();
+  }
+}
+
+render();
+</script>
+
+</body>
+</html>

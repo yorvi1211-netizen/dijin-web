@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DIJIN | Casos Activos</title>
+
+<style>
+body{
+  margin:0;
+  font-family:system-ui, Arial, sans-serif;
+  background:#0a1220;
+  color:#fff;
+}
+
+/* ===== HEADER ===== */
+.header{
+  display:flex;
+  align-items:center;
+  gap:14px;
+  padding:16px 22px;
+  background:linear-gradient(180deg,#0c1a2f,#0a1220);
+  box-shadow:0 4px 20px rgba(0,0,0,.6);
+}
+.header img{ width:48px; height:48px; }
+.header-text b{ font-size:20px; letter-spacing:1px; }
+.header-text small{ font-size:12px; opacity:.85; }
+
+/* ===== CONTENIDO ===== */
+.container{ padding:22px; }
+
+.card{
+  background:#0f1b2e;
+  border-radius:16px;
+  padding:18px;
+  margin-bottom:18px;
+  box-shadow:0 12px 30px rgba(0,0,0,.55);
+}
+
+.card b{ font-size:17px; }
+
+.meta{
+  font-size:13px;
+  opacity:.8;
+  margin-top:4px;
+}
+
+.form{
+  background:#0f1b2e;
+  border-radius:16px;
+  padding:18px;
+  margin-bottom:24px;
+}
+
+label{
+  font-size:13px;
+  display:block;
+  margin-top:12px;
+}
+
+input, textarea, select{
+  width:100%;
+  padding:10px;
+  margin-top:6px;
+  border:none;
+  border-radius:10px;
+  background:#0a1220;
+  color:#fff;
+  font-size:14px;
+}
+
+textarea{ resize:vertical; }
+
+button{
+  margin-top:14px;
+  padding:12px 16px;
+  border:none;
+  border-radius:12px;
+  background:#1d6fe8;
+  color:#fff;
+  font-size:14px;
+  cursor:pointer;
+}
+
+.menu{
+  margin-top:14px;
+  display:flex;
+  gap:10px;
+  flex-wrap:wrap;
+}
+
+img.evidencia{
+  width:100%;
+  max-width:240px;
+  border-radius:10px;
+  margin-top:10px;
+  box-shadow:0 6px 16px rgba(0,0,0,.6);
+}
+</style>
+</head>
+
+<body>
+
+<!-- HEADER -->
+<div class="header">
+  <img src="DIJIN.png" alt="DIJIN">
+  <div class="header-text">
+    <b>DIJIN</b><br>
+    <small>Dirección de Investigación Criminal – INTERPOL</small>
+  </div>
+</div>
+
+<div class="container">
+
+  <h2>Casos Activos</h2>
+  <p style="opacity:.7;font-size:14px;">
+    Registro oficial de investigaciones activas.
+  </p>
+
+  <!-- FORMULARIO CREAR CASO -->
+  <div class="form">
+    <h3>Registrar nuevo caso</h3>
+
+    <label>Nombre del caso</label>
+    <input id="nombre">
+
+    <label>Descripción</label>
+    <textarea id="descripcion"></textarea>
+
+    <label>Tipo de caso</label>
+    <input id="tipo">
+
+    <label>Prioridad</label>
+    <select id="prioridad">
+      <option>Alta</option>
+      <option>Media</option>
+      <option>Baja</option>
+    </select>
+
+    <label>Unidad responsable</label>
+    <input id="unidad">
+
+    <label>Evidencias (imágenes obligatorias)</label>
+    <input type="file" id="imagenes" multiple accept="image/*">
+
+    <button onclick="crearCaso()">Crear caso</button>
+  </div>
+
+  <!-- LISTA -->
+  <div id="lista"></div>
+</div>
+
+<script>
+/* ===== SESIÓN ===== */
+const usuario = sessionStorage.getItem("userDIJIN");
+const rol = sessionStorage.getItem("rolDIJIN");
+
+if(!usuario){
+  alert("Acceso denegado");
+  location.href="index.html";
+}
+
+/* ===== DATOS ===== */
+let casos = JSON.parse(localStorage.getItem("casosDIJIN")) || [];
+
+function guardar(){
+  localStorage.setItem("casosDIJIN", JSON.stringify(casos));
+}
+
+/* ===== CREAR CASO ===== */
+function crearCaso(){
+  const imgs = document.getElementById("imagenes").files;
+  if(imgs.length === 0){
+    alert("Debe anexar al menos una imagen");
+    return;
+  }
+
+  const evidencias = [];
+  for(const f of imgs){
+    const reader = new FileReader();
+    reader.onload = e=>{
+      evidencias.push(e.target.result);
+      if(evidencias.length === imgs.length){
+        casos.push({
+          nombre: nombre.value,
+          descripcion: descripcion.value,
+          tipo: tipo.value,
+          prioridad: prioridad.value,
+          unidad: unidad.value,
+          estado:"Activo",
+          fecha:new Date().toLocaleDateString(),
+          creador:usuario,
+          evidencias
+        });
+        guardar();
+        mostrar();
+      }
+    };
+    reader.readAsDataURL(f);
+  }
+}
+
+/* ===== MOSTRAR ===== */
+function mostrar(){
+  const box = document.getElementById("lista");
+  box.innerHTML="";
+
+  casos.forEach((c,i)=>{
+    const div = document.createElement("div");
+    div.className="card";
+
+    let imgs="";
+    c.evidencias.forEach(e=>{
+      imgs+=`<img src="${e}" class="evidencia">`;
+    });
+
+    div.innerHTML=`
+      <b>${c.nombre}</b>
+      <div class="meta">Tipo: ${c.tipo}</div>
+      <div class="meta">Prioridad: ${c.prioridad}</div>
+      <div class="meta">Unidad: ${c.unidad}</div>
+      <div class="meta">Estado: ${c.estado}</div>
+      <div class="meta">Creado por: ${c.creador}</div>
+      ${imgs}
+      ${(rol==="alto_mando" || c.creador===usuario)?`
+      <div class="menu">
+        <button onclick="cerrar(${i})">Cerrar caso</button>
+        <button onclick="eliminar(${i})">Eliminar</button>
+      </div>`:""}
+    `;
+    box.appendChild(div);
+  });
+}
+
+function cerrar(i){
+  casos[i].estado = "Cerrado";
+  guardar();
+  mostrar();
+}
+
+function eliminar(i){
+  if(confirm("¿Eliminar este caso?")){
+    casos.splice(i,1);
+    guardar();
+    mostrar();
+  }
+}
+
+mostrar();
+</script>
+
+</body>
+</html>

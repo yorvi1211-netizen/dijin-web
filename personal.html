@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DIJIN | Registro de Personal</title>
+
+<style>
+body{
+  margin:0;
+  font-family: system-ui, Arial, sans-serif;
+  background:#0a1220;
+  color:#ffffff;
+}
+
+/* ===== HEADER ===== */
+.header{
+  display:flex;
+  align-items:center;
+  gap:14px;
+  padding:18px 22px;
+  background:linear-gradient(180deg,#0c1a2f,#0a1220);
+  box-shadow:0 4px 20px rgba(0,0,0,.6);
+}
+
+.header img{
+  width:52px;
+  height:52px;
+}
+
+.header-text{
+  display:flex;
+  flex-direction:column;
+}
+
+.header-text b{
+  font-size:22px;
+}
+
+.header-text small{
+  font-size:13px;
+  opacity:.85;
+}
+
+/* ===== CONTENIDO ===== */
+.container{
+  padding:20px;
+}
+
+.persona{
+  background:#0f1b2e;
+  border-radius:16px;
+  padding:18px;
+  margin-bottom:16px;
+  box-shadow:0 12px 30px rgba(0,0,0,.55);
+}
+
+.persona b{
+  font-size:16px;
+}
+
+.rango{
+  font-size:13px;
+  opacity:.85;
+  margin-top:6px;
+}
+
+.menu{
+  display:flex;
+  gap:10px;
+  margin-top:14px;
+  flex-wrap:wrap;
+}
+
+select, button{
+  padding:9px 12px;
+  border-radius:12px;
+  border:none;
+  font-size:13px;
+}
+
+select{
+  background:#0a1220;
+  color:#fff;
+}
+
+button{
+  background:#1d6fe8;
+  color:#fff;
+  cursor:pointer;
+}
+
+.log{
+  font-size:12px;
+  opacity:.6;
+  padding:0 20px 20px;
+}
+</style>
+</head>
+
+<body>
+
+<!-- HEADER -->
+<div class="header">
+  <img src="DIJIN.png" alt="DIJIN">
+  <div class="header-text">
+    <b>DIJIN</b>
+    <small>Dirección de Investigación Criminal – INTERPOL</small>
+  </div>
+</div>
+
+<!-- CONTENIDO -->
+<div class="container">
+  <h2>Personal</h2>
+  <p style="opacity:.7;font-size:14px;">
+    Registro oficial del personal DIJIN.
+  </p>
+
+  <div id="lista"></div>
+</div>
+
+<div class="log" id="log"></div>
+
+<script>
+/* =========================
+   CONTROL DE SESIÓN
+========================= */
+const usuario = sessionStorage.getItem("userDIJIN");
+const rol = sessionStorage.getItem("rolDIJIN");
+
+if(!usuario || !rol){
+  alert("Acceso denegado: Personal no autorizado. ");
+  window.location.href = "index.html";
+}
+
+/* =========================
+   SUPER ADMIN
+========================= */
+function esSuperAdmin(){
+  return usuario === "admin.dijin";
+}
+
+/* =========================
+   DATOS
+========================= */
+let agentes = JSON.parse(localStorage.getItem("agentesDIJIN")) || [
+  {
+    user:"agente.rojas",
+    rango:"[EA] Agente Especial",
+    estado:"Activo",
+    bloqueado:false,
+    ingreso:"2024-10-01",
+    rol:"agente"
+  },
+  {
+    user:"SPIKEL",
+    rango:"[OF-8] Sub-comandante de División",
+    estado:"Activo",
+    bloqueado:false,
+    ingreso:"2023-05-12",
+    rol:"alto_mando"
+  }
+];
+
+function guardar(){
+  localStorage.setItem("agentesDIJIN", JSON.stringify(agentes));
+}
+
+/* =========================
+   RENDER
+========================= */
+function mostrar(){
+  const box = document.getElementById("lista");
+  box.innerHTML="";
+
+  agentes.forEach((a,i)=>{
+    const div = document.createElement("div");
+    div.className="persona";
+
+    div.innerHTML=`
+      <b>${a.user}</b>
+      <div class="rango">${a.rango}</div>
+
+      <div class="menu">
+        <select id="accion-${i}">
+          <option value="">Seleccionar acción</option>
+          <option value="estado">${a.estado==="Activo"?"Suspender":"Reactivar"}</option>
+          <option value="bloqueo">${a.bloqueado?"Desbloquear":"Bloquear"} acceso</option>
+          <option value="rango">Cambiar rango</option>
+          <option value="perfil">Ver información</option>
+          ${esSuperAdmin()?`
+            <option value="editar">Editar usuario</option>
+            <option value="eliminar">Eliminar usuario</option>
+          `:""}
+        </select>
+        <button onclick="aplicar(${i})">Aceptar</button>
+      </div>
+    `;
+    box.appendChild(div);
+  });
+}
+
+/* =========================
+   ACCIONES
+========================= */
+function aplicar(i){
+  const accion = document.getElementById(`accion-${i}`).value;
+  const a = agentes[i];
+  if(!accion) return;
+
+  if(accion==="estado"){
+    a.estado = a.estado==="Activo"?"Suspendido":"Activo";
+    log(`Estado cambiado a ${a.estado} para ${a.user}`);
+  }
+
+  if(accion==="bloqueo"){
+    a.bloqueado = !a.bloqueado;
+    log(`${a.bloqueado?"Bloqueado":"Desbloqueado"} acceso a ${a.user}`);
+  }
+
+  if(accion==="rango"){
+    const nuevo = prompt("Nuevo rango:", a.rango);
+    if(nuevo){
+      a.rango = nuevo;
+      log(`Rango actualizado para ${a.user}`);
+    }
+  }
+
+  if(accion==="perfil"){
+    alert(
+      "Usuario: "+a.user+
+      "\nRango: "+a.rango+
+      "\nEstado: "+a.estado+
+      "\nIngreso: "+a.ingreso
+    );
+  }
+
+  if(accion==="editar" && esSuperAdmin()){
+    const nuevoUser = prompt("Nuevo usuario:", a.user);
+    if(nuevoUser) a.user = nuevoUser;
+
+    const nuevoRol = prompt("Rol:", a.rol);
+    if(nuevoRol) a.rol = nuevoRol;
+
+    log(`Usuario editado: ${a.user}`);
+  }
+
+  if(accion==="eliminar" && esSuperAdmin()){
+    if(confirm("¿Eliminar definitivamente este usuario?")){
+      log(`Usuario eliminado: ${a.user}`);
+      agentes.splice(i,1);
+      guardar();
+      mostrar();
+      return;
+    }
+  }
+
+  guardar();
+  mostrar();
+}
+
+/* =========================
+   LOG
+========================= */
+function log(t){
+  document.getElementById("log").innerText = "Registro: " + t;
+}
+
+mostrar();
+</script>
+
+</body>
+</html>

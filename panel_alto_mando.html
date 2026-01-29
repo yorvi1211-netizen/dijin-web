@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DIJIN | Panel Alto Mando</title>
+<style>
+body{
+  margin:0;
+  font-family:system-ui, Arial, sans-serif;
+  color:#fff;
+  background:linear-gradient(rgba(10,18,32,.92), rgba(10,18,32,.96)),
+             url('dijin.png') center/320px no-repeat,
+             #0a1220;
+}
+.header{
+  display:flex;
+  align-items:center;
+  gap:12px;
+  padding:14px 18px;
+  background:#0b1626;
+}
+.header img{ width:38px; height:38px; object-fit:contain; }
+.header small{ font-size:11px; opacity:.7; }
+.container{ padding:22px 18px; }
+.container h2{ margin:0 0 6px; }
+.container p{ font-size:13px; opacity:.7; margin-bottom:22px; }
+.grid{ display:grid; grid-template-columns: repeat(2,1fr); gap:16px; }
+.folder{
+  background:#0f1b2e;
+  border-radius:14px;
+  padding:20px;
+  text-align:center;
+  box-shadow:0 12px 30px rgba(0,0,0,.5);
+  cursor:pointer;
+}
+.folder span{ display:block; margin-top:8px; font-size:14px; }
+
+/* Quitar subrayado en enlaces */
+a.folder, a.folder *{
+  text-decoration:none !important;
+  color:#ffffff !important;
+}
+a.folder:visited, a.folder:hover, a.folder:active, a.folder:focus{
+  text-decoration:none !important;
+  color:#ffffff !important;
+}
+
+.footer{ text-align:center; font-size:11px; opacity:.4; margin:26px 0 18px; }
+button{ width:100%; margin-top:26px; padding:14px; border:none; border-radius:12px; background:#1d6fe8; color:white; font-size:15px; font-weight:600; }
+input{ width:100%; padding:12px; margin-top:6px; background:#0a1220; border:none; border-radius:10px; color:#fff; font-size:14px; }
+</style>
+</head>
+<body>
+
+<script>
+// CONTROL DE SESIÓN: Solo Alto Mando
+const rol = sessionStorage.getItem("rolDIJIN");
+if(!rol || rol !== "alto_mando"){
+  alert("Acceso denegado: Solo Alto Mando");
+  window.location.href="index.html";
+}
+</script>
+
+<div class="header">
+  <img src="DIJIN.png" alt="DIJIN">
+  <div><b>DIJIN</b><br><small>Sistema Interno – Alto Mando</small></div>
+</div>
+
+<div class="container">
+  <h2>Bienvenido, Alto Mando</h2>
+  <p>Acceso administrativo al sistema interno DIJIN.</p>
+
+  <div class="grid">
+    <a href="clasificados.html" class="folder">📁 <span>Clasificados</span></a>
+    <a href="busqueda.html" class="folder">👤 <span>Personas en búsqueda</span></a>
+    <a href="personal.html" class="folder">👤 <span>Personal DIJIN</span></a>
+    <a href="casos.html" class="folder">📂 <span>Casos activos</span></a>
+    <a href="inteligencia.html" class="folder">🧠 <span>Inteligencia</span></a>
+    <a href="evidencias.html" class="folder">📑 <span>Evidencias</span></a>
+    <a href="operativos.html" class="folder">🚨 <span>Operativos</span></a>
+
+    <button onclick="mostrarCrearAgente()">➕ Añadir agente</button>
+  </div>
+
+  <div id="crearAgente" style="display:none;margin-top:28px;">
+    <h3>Registrar nuevo agente</h3>
+    <label>Usuario del agente</label>
+    <input type="text" id="nuevoUser" placeholder="ej. agente.nuevo">
+    <label>Contraseña</label>
+    <input type="password" id="nuevoPass" placeholder="Contraseña segura">
+    <button onclick="crearAgente()">Crear agente</button>
+    <p id="msgAgente" style="font-size:13px;margin-top:10px;"></p>
+  </div>
+</div>
+
+<div class="footer">Sistema interno DIJIN</div>
+
+<script>
+function mostrarCrearAgente(){
+  const box = document.getElementById("crearAgente");
+  box.style.display = box.style.display==="none" ? "block":"none";
+}
+
+function crearAgente(){
+  const user = document.getElementById("nuevoUser").value.trim();
+  const pass = document.getElementById("nuevoPass").value.trim();
+  const msg = document.getElementById("msgAgente");
+
+  if(!user || !pass){
+    msg.style.color="#ff6b6b"; msg.innerText="Completa todos los campos"; return;
+  }
+
+  let agentes = JSON.parse(localStorage.getItem("agentesDIJIN")) || [];
+  if(agentes.find(a=>a.user===user)){
+    msg.style.color="#ff6b6b"; msg.innerText="Ese usuario ya existe"; return;
+  }
+
+  agentes.push({user, pass});
+  localStorage.setItem("agentesDIJIN", JSON.stringify(agentes));
+
+  msg.style.color="#7CFF9B"; msg.innerText="Agente creado correctamente";
+  document.getElementById("nuevoUser").value="";
+  document.getElementById("nuevoPass").value="";
+}
+</script>
+
+
+
+</body>
+</html>

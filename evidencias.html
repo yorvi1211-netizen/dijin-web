@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DIJIN | Evidencias</title>
+
+<style>
+body{
+  margin:0;
+  font-family:system-ui, Arial, sans-serif;
+  background:#0a1220;
+  color:#fff;
+}
+.header{
+  display:flex;
+  align-items:center;
+  gap:14px;
+  padding:16px 20px;
+  background:linear-gradient(180deg,#0b1626,#0a1220);
+}
+.header img{ width:46px; }
+.header b{ font-size:18px; }
+.header small{ font-size:12px; opacity:.8; }
+
+.container{ padding:20px; }
+
+.card{
+  background:#0f1b2e;
+  border-radius:16px;
+  padding:18px;
+  margin-bottom:18px;
+  box-shadow:0 12px 30px rgba(0,0,0,.55);
+}
+
+label{
+  display:block;
+  font-size:13px;
+  margin-top:10px;
+}
+
+input, select, textarea{
+  width:100%;
+  padding:10px;
+  margin-top:4px;
+  background:#0a1220;
+  border:none;
+  border-radius:10px;
+  color:#fff;
+  font-size:13px;
+}
+
+textarea{ min-height:110px; }
+
+button{
+  margin-top:14px;
+  padding:12px;
+  border:none;
+  border-radius:12px;
+  background:#1d6fe8;
+  color:#fff;
+  cursor:pointer;
+}
+
+.meta{
+  font-size:12px;
+  opacity:.75;
+  margin-top:4px;
+}
+
+.tag{
+  display:inline-block;
+  padding:4px 10px;
+  border-radius:20px;
+  font-size:11px;
+  margin-top:6px;
+}
+.CONFIDENCIAL{background:#1e3a5f;}
+.RESERVADO{background:#5f4a1e;}
+.SECRETO{background:#5f1e1e;}
+
+.menu{
+  display:flex;
+  gap:10px;
+  flex-wrap:wrap;
+  margin-top:10px;
+}
+</style>
+</head>
+
+<body>
+
+<div class="header">
+  <img src="DIJIN.png">
+  <div>
+    <b>DIJIN</b><br>
+    <small>Dirección de Investigación Criminal – INTERPOL</small>
+  </div>
+</div>
+
+<div class="container">
+
+<h2>Evidencias</h2>
+<p style="opacity:.7;font-size:14px;">
+Registro y control de evidencias probatorias.
+</p>
+
+<!-- REGISTRO -->
+<div class="card">
+  <h3>Registrar evidencia</h3>
+
+  <label>Código de evidencia</label>
+  <input id="codigo">
+
+  <label>Tipo de evidencia</label>
+  <select id="tipo">
+    <option>Fotografía</option>
+    <option>Video</option>
+    <option>Audio</option>
+    <option>Documento</option>
+    <option>Evidencia digital</option>
+    <option>Evidencia física</option>
+  </select>
+
+  <label>Nivel de clasificación</label>
+  <select id="nivel">
+    <option>CONFIDENCIAL</option>
+    <option>RESERVADO</option>
+    <option>SECRETO</option>
+  </select>
+
+  <label>Caso relacionado</label>
+  <input id="caso">
+
+  <label>Operativo relacionado</label>
+  <input id="operativo">
+
+  <label>Unidad responsable</label>
+  <input id="unidad">
+
+  <label>Descripción</label>
+  <textarea id="descripcion"></textarea>
+
+  <label>Observaciones</label>
+  <textarea id="observaciones"></textarea>
+
+  <label>Archivos adjuntos</label>
+  <input type="file" id="archivos" multiple>
+
+  <button onclick="crear()">Registrar evidencia</button>
+</div>
+
+<div id="lista"></div>
+
+</div>
+
+<script>
+const usuario = sessionStorage.getItem("userDIJIN");
+const rol = sessionStorage.getItem("rolDIJIN");
+
+if(!usuario){
+  alert("Acceso denegado");
+  location.href="index.html";
+}
+
+let evidencias = JSON.parse(localStorage.getItem("evidenciasDIJIN")) || [];
+
+function guardar(){
+  localStorage.setItem("evidenciasDIJIN", JSON.stringify(evidencias));
+}
+
+function crear(){
+  evidencias.unshift({
+    codigo:codigo.value,
+    tipo:tipo.value,
+    nivel:nivel.value,
+    caso:caso.value,
+    operativo:operativo.value,
+    unidad:unidad.value,
+    descripcion:descripcion.value,
+    observaciones:observaciones.value,
+    archivos:[...archivos.files].map(f=>f.name),
+    fecha:new Date().toLocaleString(),
+    creadoPor:usuario
+  });
+  guardar();
+  render();
+}
+
+function puedeEditar(e){
+  return rol==="alto_mando" || e.creadoPor===usuario;
+}
+
+function render(){
+  const box=document.getElementById("lista");
+  box.innerHTML="";
+  evidencias.forEach((e,i)=>{
+    const div=document.createElement("div");
+    div.className="card";
+    div.innerHTML=`
+      <b>${e.codigo}</b>
+      <div class="meta">${e.tipo} • ${e.unidad}</div>
+      <div class="meta">Caso: ${e.caso || "—"} | Operativo: ${e.operativo || "—"}</div>
+      <div class="meta">Creado por ${e.creadoPor} • ${e.fecha}</div>
+      <div class="tag ${e.nivel}">${e.nivel}</div>
+
+      <div class="menu">
+        <button onclick="ver(${i})">Ver</button>
+        ${puedeEditar(e)?`<button onclick="editar(${i})">Editar</button>`:""}
+        ${rol==="alto_mando"?`<button onclick="eliminar(${i})">Eliminar</button>`:""}
+      </div>
+    `;
+    box.appendChild(div);
+  });
+}
+
+function ver(i){
+  const e=evidencias[i];
+  alert(
+    "Descripción:\n"+e.descripcion+
+    "\n\nObservaciones:\n"+e.observaciones+
+    "\n\nArchivos:\n"+(e.archivos.join(", ")||"Ninguno")
+  );
+}
+
+function editar(i){
+  const nuevo=prompt("Editar observaciones:", evidencias[i].observaciones);
+  if(nuevo){
+    evidencias[i].observaciones=nuevo;
+    guardar(); render();
+  }
+}
+
+function eliminar(i){
+  if(confirm("¿Eliminar esta evidencia definitivamente?")){
+    evidencias.splice(i,1);
+    guardar(); render();
+  }
+}
+
+render();
+</script>
+
+</body>
+</html>

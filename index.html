@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DIJIN | Portal de Gestión Segura</title>
+
+<style>
+body{ margin:0; background:#0a1220; font-family:system-ui, Arial, sans-serif; color:#fff; }
+.header{ display:flex; align-items:center; gap:12px; padding:14px 18px; background:#0b1626; }
+.logo img{ width:40px; height:40px; object-fit:contain; }
+.header h1{ margin:0; font-size:16px; }
+.header span{ font-size:11px; opacity:.7; }
+.hero{ background:linear-gradient(rgba(10,18,32,.88), rgba(10,18,32,.96)); padding:28px 18px 42px; }
+.status{ display:inline-block; background:#1e3a5f; color:#8fc1ff; padding:6px 14px; border-radius:20px; font-size:12px; margin-bottom:14px; }
+.hero h2{ font-size:26px; margin:8px 0 6px; }
+.hero p{ font-size:14px; opacity:.75; max-width:520px; }
+.card{ max-width:420px; margin:-28px auto 0; background:#0f1b2e; padding:22px; border-radius:14px; box-shadow:0 15px 40px rgba(0,0,0,.6); }
+.card h3{ margin:0 0 6px; font-size:22px; }
+.card p{ font-size:13px; opacity:.7; margin-bottom:18px; }
+label{ font-size:13px; margin-top:12px; display:block; }
+input, select{ width:100%; padding:12px; margin-top:6px; background:#0a1220; border:none; border-radius:10px; color:#fff; font-size:14px; }
+button{ width:100%; margin-top:20px; padding:14px; border:none; border-radius:12px; background:#1d6fe8; color:white; font-size:16px; font-weight:600; }
+.footer{ text-align:center; font-size:11px; opacity:.4; margin:14px 0 26px; }
+</style>
+</head>
+
+<body>
+
+<div class="header">
+  <div class="logo"><img src="dijin.png" alt="DIJIN"></div>
+  <div><h1>DIJIN</h1><span>Dirección de Investigación Criminal – INTERPOL</span></div>
+</div>
+
+<div class="hero">
+  <div class="status">ESTADO DEL SISTEMA: FUNCIONAL</div>
+  <h2>Seguridad Nacional e Investigación Criminal</h2>
+  <p>Plataforma integral para la gestión de investigaciones, coordinación operativa y análisis criminal estratégico.</p>
+</div>
+
+<div class="card">
+  <h3>Inicio de Sesión</h3>
+  <p>Ingrese sus credenciales para acceder al sistema interno.</p>
+
+  <form onsubmit="login(event)">
+    <label>Tipo de usuario</label>
+    <select id="tipoUsuario">
+         <option value="Seleccionar">Seleccionar</option>
+      <option value="alto_mando">Alto Mando</option>
+      <option value="agente">Agente</option>
+     
+    </select>
+
+    <label>Usuario</label>
+    <input type="text" id="user" placeholder="ej. agente. rojas">
+
+    <label>Contraseña</label>
+    <input type="password" id="pass" placeholder="Ingrese su contraseña">
+
+    <button type="submit">Ingresar</button>
+  </form>
+
+  <p id="msg" style="color:#ff6b6b;font-size:13px;margin-top:12px;"></p>
+</div>
+
+<div class="footer">Support with Galactic Night</div>
+
+<script>
+// Usuarios de prueba
+const usuarios = [
+  {user:"BG.PONAL", pass:"BG2025!", rol:"alto_mando"},
+  {user:"admin.dijin", pass:"Dijin2025!", rol:"alto_mando"},
+  {user:"agente.rojas", pass:"Agente2025!", rol:"agente"},
+  {user:"agente.prueba", pass:"Agente123!", rol:"agente"}
+];
+
+function login(e){
+  e.preventDefault();
+  const tipo = document.getElementById("tipoUsuario").value;
+  const usuario = document.getElementById("user").value.trim();
+  const clave = document.getElementById("pass").value.trim();
+  const msg = document.getElementById("msg");
+
+  msg.innerText = "";
+
+  const usuarioEncontrado = usuarios.find(u => u.user===usuario && u.pass===clave && u.rol===tipo);
+
+  if(!usuarioEncontrado){
+    msg.innerText = "Acceso denegado: credenciales inválidas o tipo incorrecto";
+    return;
+  }
+
+  sessionStorage.setItem("rolDIJIN", usuarioEncontrado.rol);
+  sessionStorage.setItem("userDIJIN", usuarioEncontrado.user);
+
+  if(usuarioEncontrado.rol === "alto_mando"){
+    window.location.href = "panel_alto_mando.html";
+  } else {
+    window.location.href = "panel_agente.html";
+  }
+}
+</script>
+
+</body>
+</html>

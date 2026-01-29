@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DIJIN | Documentos Clasificados</title>
+
+<style>
+body{
+  margin:0;
+  font-family:system-ui, Arial, sans-serif;
+  background:#0a1220;
+  color:#fff;
+}
+.header{
+  display:flex;
+  align-items:center;
+  gap:14px;
+  padding:16px 20px;
+  background:linear-gradient(180deg,#0b1626,#0a1220);
+}
+.header img{ width:46px; }
+.header b{ font-size:18px; }
+.header small{ font-size:12px; opacity:.8; }
+
+.container{ padding:20px; }
+
+.card{
+  background:#0f1b2e;
+  border-radius:16px;
+  padding:18px;
+  margin-bottom:18px;
+  box-shadow:0 12px 30px rgba(0,0,0,.55);
+}
+
+label{
+  display:block;
+  font-size:13px;
+  margin-top:10px;
+}
+
+input, select, textarea{
+  width:100%;
+  padding:10px;
+  margin-top:4px;
+  background:#0a1220;
+  border:none;
+  border-radius:10px;
+  color:#fff;
+  font-size:13px;
+}
+
+textarea{ min-height:110px; }
+
+button{
+  margin-top:14px;
+  padding:12px;
+  border:none;
+  border-radius:12px;
+  background:#1d6fe8;
+  color:#fff;
+  cursor:pointer;
+}
+
+.meta{
+  font-size:12px;
+  opacity:.75;
+  margin-top:4px;
+}
+
+.tag{
+  display:inline-block;
+  padding:4px 10px;
+  border-radius:20px;
+  font-size:11px;
+  margin-top:6px;
+}
+.CONFIDENCIAL{background:#1e3a5f;}
+.RESERVADO{background:#5f4a1e;}
+.SECRETO{background:#5f1e1e;}
+
+.menu{
+  display:flex;
+  gap:10px;
+  flex-wrap:wrap;
+  margin-top:10px;
+}
+</style>
+</head>
+
+<body>
+
+<div class="header">
+  <img src="DIJIN.png">
+  <div>
+    <b>DIJIN</b><br>
+    <small>Dirección de Investigación Criminal – INTERPOL</small>
+  </div>
+</div>
+
+<div class="container">
+
+<h2>Documentos Clasificados</h2>
+<p style="opacity:.7;font-size:14px;">
+Material clasificado interno. Archivos, análisis y documentos sensibles.
+</p>
+
+<!-- NUEVO DOCUMENTO -->
+<div class="card">
+  <h3>Registrar documento</h3>
+
+  <label>Título</label>
+  <input id="titulo">
+
+  <label>Categoría</label>
+  <select id="categoria">
+    <option>Informe estratégico</option>
+    <option>Comunicación reservada</option>
+    <option>Directiva clasificada</option>
+    <option>Análisis interno</option>
+    <option>Otro</option>
+  </select>
+
+  <label>Nivel de clasificación</label>
+  <select id="nivel">
+    <option>CONFIDENCIAL</option>
+    <option>RESERVADO</option>
+    <option>SECRETO</option>
+  </select>
+
+  <label>Unidad responsable</label>
+  <input id="unidad">
+
+  <label>Descripción</label>
+  <textarea id="descripcion"></textarea>
+
+  <label>Archivos adjuntos</label>
+  <input type="file" id="archivos" multiple>
+
+  <button onclick="crear()">Registrar</button>
+</div>
+
+<div id="lista"></div>
+
+</div>
+
+<script>
+const usuario = sessionStorage.getItem("userDIJIN");
+const rol = sessionStorage.getItem("rolDIJIN");
+if(!usuario){ alert("Acceso denegado"); location.href="index.html"; }
+
+let docs = JSON.parse(localStorage.getItem("docsClasificados")) || [];
+
+function guardar(){
+  localStorage.setItem("docsClasificados",JSON.stringify(docs));
+}
+
+function crear(){
+  const files = [...archivos.files].map(f=>({
+    nombre:f.name,
+    tipo:f.type
+  }));
+
+  docs.unshift({
+    titulo:titulo.value,
+    categoria:categoria.value,
+    nivel:nivel.value,
+    unidad:unidad.value,
+    descripcion:descripcion.value,
+    archivos:files,
+    fecha:new Date().toLocaleDateString(),
+    creadoPor:usuario
+  });
+
+  guardar();
+  render();
+}
+
+function puedeVer(d){
+  if(d.nivel!=="SECRETO") return true;
+  return rol==="alto_mando" || d.creadoPor===usuario;
+}
+
+function render(){
+  const box=document.getElementById("lista");
+  box.innerHTML="";
+
+  docs.forEach((d,i)=>{
+    if(!puedeVer(d)) return;
+
+    const div=document.createElement("div");
+    div.className="card";
+    div.innerHTML=`
+      <b>${d.titulo}</b>
+      <div class="meta">${d.categoria} • ${d.unidad}</div>
+      <div class="meta">Creado por ${d.creadoPor} • ${d.fecha}</div>
+      <div class="tag ${d.nivel}">${d.nivel}</div>
+
+      <div class="meta" style="margin-top:8px;">
+        Archivos: ${d.archivos.map(a=>a.nombre).join(", ") || "Ninguno"}
+      </div>
+
+      <div class="menu">
+        <button onclick="ver(${i})">Ver</button>
+        ${(d.creadoPor===usuario || rol==="alto_mando")?
+          `<button onclick="editar(${i})">Editar</button>`:""}
+        ${rol==="alto_mando"?
+          `<button onclick="eliminar(${i})">Eliminar</button>`:""}
+      </div>
+    `;
+    box.appendChild(div);
+  });
+}
+
+function ver(i){
+  alert(docs[i].descripcion);
+}
+
+function editar(i){
+  const nuevo=prompt("Editar descripción:",docs[i].descripcion);
+  if(nuevo){
+    docs[i].descripcion=nuevo;
+    guardar(); render();
+  }
+}
+
+function eliminar(i){
+  if(confirm("¿Eliminar documento definitivamente?")){
+    docs.splice(i,1);
+    guardar(); render();
+  }
+}
+
+render();
+</script>
+
+</body>
+</html>

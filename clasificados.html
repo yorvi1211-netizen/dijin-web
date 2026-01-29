@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DIJIN | Clasificados</title>
+
+<style>
+body{
+  margin:0;
+  font-family:system-ui, Arial, sans-serif;
+  background:#0a1220;
+  color:#fff;
+}
+
+/* ===== HEADER DIJIN ===== */
+.header{
+  display:flex;
+  align-items:center;
+  gap:14px;
+  padding:16px 22px;
+  background:linear-gradient(180deg,#0b1626,#0a1220);
+  box-shadow:0 4px 20px rgba(0,0,0,.6);
+}
+
+.header img{
+  width:46px;
+  height:46px;
+}
+
+.header-text b{
+  font-size:18px;
+  letter-spacing:.6px;
+}
+
+.header-text small{
+  font-size:12px;
+  opacity:.8;
+}
+
+/* ===== CONTENIDO ===== */
+.container{
+  padding:24px;
+}
+
+.alerta{
+  background:#2a0f14;
+  border-left:5px solid #ff4d4d;
+  padding:14px 16px;
+  border-radius:10px;
+  margin-bottom:22px;
+  font-size:14px;
+}
+
+.grid{
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(220px,1fr));
+  gap:18px;
+}
+
+.card{
+  background:#0f1b2e;
+  border-radius:16px;
+  padding:22px;
+  text-align:center;
+  cursor:pointer;
+  box-shadow:0 12px 30px rgba(0,0,0,.55);
+  transition:.2s;
+}
+
+.card:hover{
+  transform:translateY(-4px);
+}
+
+.card span{
+  font-size:36px;
+}
+
+.card b{
+  display:block;
+  margin-top:12px;
+  font-size:15px;
+}
+
+.card small{
+  display:block;
+  margin-top:6px;
+  font-size:12px;
+  opacity:.7;
+}
+</style>
+</head>
+
+<body>
+
+<!-- HEADER -->
+<div class="header">
+  <img src="DIJIN.png" alt="DIJIN">
+  <div class="header-text">
+    <b>DIJIN</b>
+    <small>Dirección de Investigación Criminal – INTERPOL</small>
+  </div>
+</div>
+
+<div class="container">
+
+  <div class="alerta">
+    ⚠️ <b>MATERIAL CLASIFICADO</b><br>
+    Acceso restringido. Todo ingreso y acción queda registrada y auditada.
+  </div>
+
+  <h2>Clasificados</h2>
+  <p style="opacity:.75;font-size:14px;margin-bottom:22px;">
+    Panel de gestión de información reservada y confidencial.
+  </p>
+
+  <div class="grid">
+
+    <div class="card" onclick="ir('doc_clasificados.html')">
+      <span>📄</span>
+      <b>Documentos Clasificados</b>
+      <small>Informes, memorandos, directivas</small>
+    </div>
+
+    <div class="card" onclick="ir('inteligencia.html')">
+      <span>🧠</span>
+      <b>Informes de Inteligencia</b>
+      <small>Análisis y seguimientos</small>
+    </div>
+
+    <div class="card" onclick="ir('objetivos.html')">
+      <span>🎯</span>
+      <b>Objetivos Prioritarios</b>
+      <small>Sujetos de alto valor</small>
+    </div>
+
+    <div class="card" onclick="ir('evidencia_sensible.html')">
+      <span>📸</span>
+      <b>Evidencia Sensible</b>
+      <small>Material reservado</small>
+    </div>
+
+    <div class="card" onclick="ir('casos_reservados.html')">
+      <span>🧾</span>
+      <b>Casos Reservados</b>
+      <small>Operaciones especiales</small>
+    </div>
+
+    <div class="card" onclick="ir('auditoria.html')">
+      <span>👁️</span>
+      <b>Accesos y Auditoría</b>
+      <small>Control y permisos</small>
+    </div>
+
+  </div>
+</div>
+
+<script>
+/* ===== CONTROL DE SESIÓN ===== */
+const usuario = sessionStorage.getItem("userDIJIN");
+const rol = sessionStorage.getItem("rolDIJIN");
+
+if(!usuario || !rol){
+  alert("Acceso denegado");
+  location.href="index.html";
+}
+
+/* ===== NAVEGACIÓN ===== */
+function ir(ruta){
+  location.href = ruta;
+}
+</script>
+
+</body>
+</html>

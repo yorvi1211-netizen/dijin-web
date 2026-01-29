@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DIJIN | Accesos y Auditorías</title>
+
+<style>
+body{
+  margin:0;
+  font-family:system-ui, Arial, sans-serif;
+  background:#0a1220;
+  color:#fff;
+}
+.header{
+  display:flex;
+  align-items:center;
+  gap:14px;
+  padding:16px 20px;
+  background:linear-gradient(180deg,#0b1626,#0a1220);
+}
+.header img{ width:46px; }
+.header b{ font-size:18px; }
+.header small{ font-size:12px; opacity:.8; }
+
+.container{ padding:20px; }
+
+.card{
+  background:#0f1b2e;
+  border-radius:16px;
+  padding:16px;
+  margin-bottom:14px;
+  box-shadow:0 10px 25px rgba(0,0,0,.55);
+}
+
+.meta{
+  font-size:13px;
+  opacity:.8;
+}
+
+.tag{
+  display:inline-block;
+  padding:4px 10px;
+  border-radius:20px;
+  font-size:11px;
+  margin-top:6px;
+}
+.INFO{background:#1e3a5f;}
+.CRITICO{background:#5f1e1e;}
+
+h2{margin-top:0;}
+</style>
+</head>
+
+<body>
+
+<div class="header">
+  <img src="DIJIN.png">
+  <div>
+    <b>DIJIN</b><br>
+    <small>Dirección de Investigación Criminal – INTERPOL</small>
+  </div>
+</div>
+
+<div class="container">
+
+<h2>Accesos y Auditorías</h2>
+<p style="opacity:.7;font-size:14px;">
+Registro inalterable de accesos y acciones del sistema.
+</p>
+
+<div id="lista"></div>
+
+</div>
+
+<script>
+const usuario = sessionStorage.getItem("userDIJIN");
+const rol = sessionStorage.getItem("rolDIJIN");
+
+if(!usuario || rol!=="alto_mando"){
+  alert("Acceso denegado: solo Alto Mando");
+  location.href="index.html";
+}
+
+let logs = JSON.parse(localStorage.getItem("auditoriaDIJIN")) || [];
+
+function render(){
+  const box = document.getElementById("lista");
+  box.innerHTML = "";
+
+  logs.forEach(l=>{
+    const div = document.createElement("div");
+    div.className="card";
+    div.innerHTML=`
+      <b>${l.usuario}</b>
+      <div class="meta">Rol: ${l.rol}</div>
+      <div class="meta">Módulo: ${l.modulo}</div>
+      <div class="meta">Acción: ${l.accion}</div>
+      <div class="meta">Detalle: ${l.detalle}</div>
+      <div class="meta">Fecha: ${l.fecha}</div>
+      <div class="tag ${l.nivel}">${l.nivel}</div>
+    `;
+    box.appendChild(div);
+  });
+}
+
+render();
+</script>
+
+</body>
+</html>

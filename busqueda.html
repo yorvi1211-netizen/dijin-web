@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DIJIN | Personas en Búsqueda</title>
+
+<style>
+body{
+  margin:0;
+  font-family: system-ui, Arial, sans-serif;
+  background:#0a1220;
+  color:#fff;
+}
+
+.header{
+  display:flex;
+  align-items:center;
+  gap:14px;
+  padding:16px 20px;
+  background:#0b1626;
+}
+
+.header img{width:44px;}
+
+.container{padding:20px;}
+
+.card{
+  background:#0f1b2e;
+  border-radius:16px;
+  padding:16px;
+  margin-bottom:16px;
+}
+
+.menu{
+  display:flex;
+  gap:10px;
+  flex-wrap:wrap;
+  margin-top:10px;
+}
+
+input, select, button{
+  padding:8px 12px;
+  border-radius:10px;
+  border:none;
+  font-size:13px;
+}
+
+input, select{
+  background:#0a1220;
+  color:#fff;
+}
+
+button{
+  background:#1d6fe8;
+  color:#fff;
+  cursor:pointer;
+}
+</style>
+</head>
+
+<body>
+
+<div class="header">
+  <img src="DIJIN.png">
+  <div>
+    <b>DIJIN</b><br>
+    <small>Dirección de Investigación Criminal – INTERPOL</small>
+  </div>
+</div>
+
+<div class="container">
+  <h2>Personas en Búsqueda</h2>
+
+  <!-- NUEVO REGISTRO -->
+  <div class="card">
+    <b>Nuevo registro</b>
+    <div class="menu">
+      <input id="nombre" placeholder="Nombre completo">
+      <input id="delito" placeholder="Delito">
+      <select id="estado">
+        <option>Prófugo</option>
+        <option>Capturado</option>
+        <option>Abatido</option>
+      </select>
+      <select id="orden">
+        <option>Activa</option>
+        <option>Cerrada</option>
+      </select>
+      <button onclick="crear()">Registrar</button>
+    </div>
+  </div>
+
+  <div id="lista"></div>
+</div>
+
+<script>
+const usuario = sessionStorage.getItem("userDIJIN");
+const rol = sessionStorage.getItem("rolDIJIN");
+
+if(!usuario){
+  alert("Acceso denegado: Personal No autorizado. ");
+  location.href="index.html";
+}
+
+let buscados = JSON.parse(localStorage.getItem("buscadosDIJIN")) || [];
+
+function guardar(){
+  localStorage.setItem("buscadosDIJIN", JSON.stringify(buscados));
+}
+
+function crear(){
+  const nombre = nombreInput.value;
+  const delito = delitoInput.value;
+  const estado = estadoInput.value;
+  const orden = ordenInput.value;
+
+  if(!nombre || !delito){
+    alert("Completa los campos obligatorios");
+    return;
+  }
+
+  buscados.push({
+    nombre,
+    delito,
+    estado,
+    orden,
+    fecha: new Date().toISOString().split("T")[0],
+    creadoPor: usuario
+  });
+
+  guardar();
+  mostrar();
+}
+
+const nombreInput = document.getElementById("nombre");
+const delitoInput = document.getElementById("delito");
+const estadoInput = document.getElementById("estado");
+const ordenInput = document.getElementById("orden");
+
+function mostrar(){
+  const box = document.getElementById("lista");
+  box.innerHTML="";
+
+  buscados.forEach((p,i)=>{
+    const esPropietario = p.creadoPor === usuario;
+
+    const div = document.createElement("div");
+    div.className="card";
+    div.innerHTML=`
+      <b>${p.nombre}</b>
+      <div>Delito: ${p.delito}</div>
+      <div>Estado: ${p.estado}</div>
+      <div>Orden: ${p.orden}</div>
+      <div>Fecha: ${p.fecha}</div>
+      <div>Registrado por: ${p.creadoPor}</div>
+
+      <div class="menu">
+        <select id="accion-${i}">
+          <option value="">Acción</option>
+          <option value="info">Ver información</option>
+          ${(esPropietario || rol==="alto_mando") ? `
+            <option value="estado">Cambiar estado</option>
+            <option value="editar">Editar delito</option>
+          ` : ""}
+          ${rol==="alto_mando" ? `<option value="eliminar">Eliminar</option>` : ""}
+        </select>
+        <button onclick="aplicar(${i})">Aceptar</button>
+      </div>
+    `;
+    box.appendChild(div);
+  });
+}
+
+function aplicar(i){
+  const p = buscados[i];
+  const accion = document.getElementById(`accion-${i}`).value;
+  const esPropietario = p.creadoPor === usuario;
+
+  if(accion==="estado" && (esPropietario || rol==="alto_mando")){
+    p.estado = prompt("Estado:", p.estado) || p.estado;
+  }
+
+  if(accion==="editar" && (esPropietario || rol==="alto_mando")){
+    p.delito = prompt("Delito:", p.delito) || p.delito;
+  }
+
+  if(accion==="eliminar" && rol==="alto_mando"){
+    if(confirm("¿Eliminar registro?")){
+      buscados.splice(i,1);
+      guardar();
+      mostrar();
+      return;
+    }
+  }
+
+  guardar();
+  mostrar();
+}
+
+mostrar();
+</script>
+
+</body>
+</html>

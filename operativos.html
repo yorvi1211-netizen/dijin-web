@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DIJIN | Operativos</title>
+
+<style>
+body{
+  margin:0;
+  font-family:system-ui, Arial, sans-serif;
+  background:#0a1220;
+  color:#fff;
+}
+.header{
+  display:flex;
+  align-items:center;
+  gap:14px;
+  padding:16px 20px;
+  background:linear-gradient(180deg,#0b1626,#0a1220);
+}
+.header img{ width:46px; }
+.header b{ font-size:18px; }
+.header small{ font-size:12px; opacity:.8; }
+
+.container{ padding:20px; }
+
+.card{
+  background:#0f1b2e;
+  border-radius:16px;
+  padding:18px;
+  margin-bottom:18px;
+  box-shadow:0 12px 30px rgba(0,0,0,.55);
+}
+
+.section-title{
+  font-size:14px;
+  opacity:.8;
+  margin-top:14px;
+  border-bottom:1px solid rgba(255,255,255,.08);
+  padding-bottom:4px;
+}
+
+label{
+  display:block;
+  font-size:13px;
+  margin-top:10px;
+}
+
+input, select, textarea{
+  width:100%;
+  padding:10px;
+  margin-top:4px;
+  background:#0a1220;
+  border:none;
+  border-radius:10px;
+  color:#fff;
+  font-size:13px;
+}
+
+textarea{ min-height:100px; }
+
+button{
+  margin-top:16px;
+  padding:12px;
+  border:none;
+  border-radius:12px;
+  background:#1d6fe8;
+  color:#fff;
+  cursor:pointer;
+}
+
+.meta{
+  font-size:12px;
+  opacity:.75;
+  margin-top:4px;
+}
+
+.tag{
+  display:inline-block;
+  padding:4px 10px;
+  border-radius:20px;
+  font-size:11px;
+  margin-top:6px;
+}
+.Bajo{background:#1e3a5f;}
+.Medio{background:#5f4a1e;}
+.Alto{background:#5f1e1e;}
+
+.menu{
+  display:flex;
+  gap:10px;
+  flex-wrap:wrap;
+  margin-top:10px;
+}
+</style>
+</head>
+
+<body>
+
+<div class="header">
+  <img src="DIJIN.png">
+  <div>
+    <b>DIJIN</b><br>
+    <small>Dirección de Investigación Criminal – INTERPOL</small>
+  </div>
+</div>
+
+<div class="container">
+
+<h2>Operativos</h2>
+<p style="opacity:.7;font-size:14px;">
+Gestión y control de operativos policiales.
+</p>
+
+<!-- NUEVO OPERATIVO -->
+<div class="card">
+  <h3>Registrar operativo</h3>
+
+  <div class="section-title">Identificación</div>
+  <label>Código del operativo</label>
+  <input id="codigo">
+
+  <label>Nombre del operativo</label>
+  <input id="nombre">
+
+  <label>Tipo de operativo</label>
+  <select id="tipo">
+    <option>Captura</option>
+    <option>Allanamiento</option>
+    <option>Seguimiento</option>
+    <option>Intervención</option>
+    <option>Otro</option>
+  </select>
+
+  <div class="section-title">Planeación</div>
+  <label>Unidad responsable</label>
+  <input id="unidad">
+
+  <label>Jefe del operativo</label>
+  <input id="jefe">
+
+  <label>Personal asignado</label>
+  <textarea id="personal"></textarea>
+
+  <label>Objetivo del operativo</label>
+  <textarea id="objetivo"></textarea>
+
+  <label>Nivel de riesgo</label>
+  <select id="riesgo">
+    <option>Bajo</option>
+    <option>Medio</option>
+    <option>Alto</option>
+  </select>
+
+  <div class="section-title">Ejecución</div>
+  <label>Fecha programada</label>
+  <input type="date" id="fecha">
+
+  <label>Hora estimada</label>
+  <input type="time" id="hora">
+
+  <label>Estado del operativo</label>
+  <select id="estado">
+    <option>Planificado</option>
+    <option>En curso</option>
+    <option>Finalizado</option>
+    <option>Cancelado</option>
+  </select>
+
+  <div class="section-title">Resultado</div>
+  <label>Resultado del operativo</label>
+  <textarea id="resultado"></textarea>
+
+  <label>Observaciones finales</label>
+  <textarea id="observaciones"></textarea>
+
+  <label>Archivos adjuntos</label>
+  <input type="file" id="archivos" multiple>
+
+  <button onclick="crear()">Registrar operativo</button>
+</div>
+
+<div id="lista"></div>
+
+</div>
+
+<script>
+const usuario=sessionStorage.getItem("userDIJIN");
+const rol=sessionStorage.getItem("rolDIJIN");
+if(!usuario){ alert("Acceso denegado"); location.href="index.html"; }
+
+let operativos=JSON.parse(localStorage.getItem("operativosDIJIN"))||[];
+
+function guardar(){
+  localStorage.setItem("operativosDIJIN",JSON.stringify(operativos));
+}
+
+function crear(){
+  operativos.unshift({
+    codigo:codigo.value,
+    nombre:nombre.value,
+    tipo:tipo.value,
+    unidad:unidad.value,
+    jefe:jefe.value,
+    personal:personal.value,
+    objetivo:objetivo.value,
+    riesgo:riesgo.value,
+    fecha:fecha.value,
+    hora:hora.value,
+    estado:estado.value,
+    resultado:resultado.value,
+    observaciones:observaciones.value,
+    archivos:[...archivos.files].map(f=>f.name),
+    creadoPor:usuario,
+    creado:new Date().toLocaleString()
+  });
+  guardar(); render();
+}
+
+function puedeEditar(o){
+  return rol==="alto_mando" || o.creadoPor===usuario;
+}
+
+function render(){
+  const box=document.getElementById("lista");
+  box.innerHTML="";
+  operativos.forEach((o,i)=>{
+    const div=document.createElement("div");
+    div.className="card";
+    div.innerHTML=`
+      <b>${o.codigo} – ${o.nombre}</b>
+      <div class="meta">${o.tipo} • ${o.unidad}</div>
+      <div class="meta">Estado: ${o.estado}</div>
+      <div class="tag ${o.riesgo}">Riesgo ${o.riesgo}</div>
+      <div class="meta">Creado por ${o.creadoPor}</div>
+
+      <div class="menu">
+        <button onclick="ver(${i})">Ver</button>
+        ${puedeEditar(o)?`<button onclick="editar(${i})">Editar</button>`:""}
+      </div>
+    `;
+    box.appendChild(div);
+  });
+}
+
+function ver(i){
+  const o=operativos[i];
+  alert(
+    "Objetivo:\n"+o.objetivo+
+    "\n\nPersonal:\n"+o.personal+
+    "\n\nResultado:\n"+o.resultado+
+    "\n\nObservaciones:\n"+o.observaciones+
+    "\n\nArchivos:\n"+(o.archivos.join(", ")||"Ninguno")
+  );
+}
+
+function editar(i){
+  const nuevo=prompt("Editar observaciones:",operativos[i].observaciones);
+  if(nuevo){
+    operativos[i].observaciones=nuevo;
+    guardar(); render();
+  }
+}
+
+render();
+</script>
+
+</body>
+</html>

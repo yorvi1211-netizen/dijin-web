@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DIJIN | Panel de Agente</title>
+<style>
+body{ margin:0; font-family:system-ui, Arial, sans-serif; color:#fff; background:linear-gradient(rgba(10,18,32,.92), rgba(10,18,32,.96)), url('dijin.png') center/320px no-repeat, #0a1220; }
+.header{ display:flex; align-items:center; gap:12px; padding:14px 18px; background:#0b1626; }
+.header img{ width:38px; height:38px; object-fit:contain; }
+.header small{ font-size:11px; opacity:.7; }
+.container{ padding:22px 18px; }
+h2{ margin:0 0 6px; }
+p{ font-size:13px; opacity:.7; margin-bottom:22px; }
+.grid{ display:grid; grid-template-columns: repeat(2,1fr); gap:16px; }
+.folder{ background:#0f1b2e; border-radius:14px; padding:20px; text-align:center; box-shadow:0 12px 30px rgba(0,0,0,.5); }
+.folder span{ display:block; margin-top:8px; font-size:14px; }
+.footer{ text-align:center; font-size:11px; opacity:.4; margin:26px 0 18px; }
+a.folder, a.folder *{ display:block; text-decoration:none !important; color:#fff !important; }
+</style>
+</head>
+<body>
+
+<script>
+// CONTROL DE SESIÓN: Solo agentes
+const rol = sessionStorage.getItem("rolDIJIN");
+if(!rol || rol !== "agente"){
+  alert("Acceso denegado: Solo Agentes");
+  window.location.href="index.html";
+}
+</script>
+
+<div class="header">
+  <img src="dijin.png" alt="DIJIN">
+  <div><b>DIJIN</b><br><small>Sistema Interno – Agentes</small></div>
+</div>
+
+<div class="container">
+  <h2>Bienvenido, Agente</h2>
+  <p>Acceso autorizado a información operativa.</p>
+
+  <div class="grid">
+    <a href="clasificados.html" class="folder">📁 <span>Clasificados</span></a>
+    <a href="busqueda.html" class="folder">👤 <span>Personas en búsqueda</span></a>
+    <a href="casos.html" class="folder">📂 <span>Casos activos</span></a>
+    <a href="inteligencia.html" class="folder">🧠 <span>Inteligencia</span></a>
+    <a href="evidencias.html" class="folder">📑 <span>Evidencias</span></a>
+    <a href="operativos.html" class="folder">🚨 <span>Operativos</span></a>
+  </div>
+</div>
+
+<div class="footer">Sistema interno DIJIN – Acceso Agentes</div>
+
+</body>
+</html>
